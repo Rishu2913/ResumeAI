@@ -1,5 +1,10 @@
 const Resume = require('../models/Resume');
+
 const { extractTextFromPDF } = require('../services/resumeParser');
+
+const { extractSkills } = require('../services/analyzer/skillExtractor');
+
+const { extractEducation } = require('../services/analyzer/educationExtractor');
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
   try {
@@ -17,16 +22,18 @@ const uploadResume = async (req, res) => {
     if (req.file.mimetype === 'application/pdf') {
       extractedText = await extractTextFromPDF(req.file.path);
     }
-
+    const skills = extractSkills(extractedText);
+    const education = extractEducation(extractedText);
     // Create new resume document
     const resume = new Resume({
       user: req.user.id,
       fileName: req.file.originalname,
       fileType: req.file.mimetype,
       filePath: req.file.path,
-      extractedText
+      extractedText,
+      skills,
+      education
     });
-
     // Save to database
     await resume.save();
 
