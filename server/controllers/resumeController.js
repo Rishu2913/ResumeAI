@@ -1,5 +1,5 @@
 const Resume = require('../models/Resume');
-
+const { extractTextFromPDF } = require('../services/resumeParser');
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
   try {
@@ -11,12 +11,20 @@ const uploadResume = async (req, res) => {
       });
     }
 
+    let extractedText = '';
+
+    // Extract text from PDF
+    if (req.file.mimetype === 'application/pdf') {
+      extractedText = await extractTextFromPDF(req.file.path);
+    }
+
     // Create new resume document
     const resume = new Resume({
       user: req.user.id,
       fileName: req.file.originalname,
       fileType: req.file.mimetype,
-      filePath: req.file.path
+      filePath: req.file.path,
+      extractedText
     });
 
     // Save to database
@@ -24,13 +32,15 @@ const uploadResume = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Resume uploaded successfully',
+      message: 'Resume uploaded and text extracted successfully',
       resume
     });
   } catch (error) {
+    console.error('Resume processing error:', error);
+
     return res.status(500).json({
       success: false,
-      message: 'Server error while uploading resume'
+      message: 'Server error while processing resume'
     });
   }
 };
