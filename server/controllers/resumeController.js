@@ -6,6 +6,7 @@ const { extractEducation } = require('../services/analyzer/educationExtractor');
 const { extractExperience } = require('../services/analyzer/experienceExtractor');
 const { extractProjects } = require('../services/analyzer/projectExtractor');
 const { analyzeMissingSkills } = require('../services/analyzer/missingSkillAnalyzer');
+const { calculateATSScore } = require('../services/analyzer/atsScoreAnalyzer');
 
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
@@ -38,6 +39,15 @@ const uploadResume = async (req, res) => {
     const experience = extractExperience(extractedText);
     const projects = extractProjects(extractedText);
     const skillAnalysis = analyzeMissingSkills(skills, targetRole);
+    const atsScore = calculateATSScore({
+      skills,
+      education,
+      experience,
+      projects,
+      skillAnalysis,
+      extractedText,
+      targetRole
+    });
 
     // Create new resume document
     const resume = new Resume({
@@ -60,7 +70,8 @@ const uploadResume = async (req, res) => {
       success: true,
       message: 'Resume uploaded and analyzed successfully',
       resume,
-      skillAnalysis
+      skillAnalysis,
+      atsScore
     });
   } catch (error) {
     console.error('Resume processing error:', error);
