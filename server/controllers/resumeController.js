@@ -1,17 +1,21 @@
 const Resume = require('../models/Resume');
 
 const { extractTextFromPDF } = require('../services/resumeParser');
-
 const { extractSkills } = require('../services/analyzer/skillExtractor');
-
 const { extractEducation } = require('../services/analyzer/educationExtractor');
-
 const { extractExperience } = require('../services/analyzer/experienceExtractor');
-
 const { extractProjects } = require('../services/analyzer/projectExtractor');
+
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
   try {
+    // Get target role from multipart/form-data
+    const { targetRole = '' } = req.body;
+
+    // Temporary debugging
+    console.log('REQ BODY:', req.body);
+    console.log('TARGET ROLE:', targetRole);
+
     // Check if file is uploaded
     if (!req.file) {
       return res.status(400).json({
@@ -26,13 +30,13 @@ const uploadResume = async (req, res) => {
     if (req.file.mimetype === 'application/pdf') {
       extractedText = await extractTextFromPDF(req.file.path);
     }
+
+    // Analyze extracted resume text
     const skills = extractSkills(extractedText);
-
     const education = extractEducation(extractedText);
-
     const experience = extractExperience(extractedText);
-
     const projects = extractProjects(extractedText);
+
     // Create new resume document
     const resume = new Resume({
       user: req.user.id,
@@ -43,14 +47,16 @@ const uploadResume = async (req, res) => {
       skills,
       education,
       experience,
-      projects
+      projects,
+      targetRole
     });
-    // Save to database
+
+    // Save resume to MongoDB
     await resume.save();
 
     return res.status(201).json({
       success: true,
-      message: 'Resume uploaded and text extracted successfully',
+      message: 'Resume uploaded and analyzed successfully',
       resume
     });
   } catch (error) {
