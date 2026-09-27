@@ -36,9 +36,24 @@ const resumeSchema = new mongoose.Schema(
       default: []
     },
     projects: {
-      type: [String],
-      default: []
-    },
+  type: [
+    {
+      name: {
+        type: String,
+        default: ''
+      },
+      technologies: {
+        type: [String],
+        default: []
+      },
+      description: {
+        type: [String],
+        default: []
+      }
+    }
+  ],
+  default: []
+},
     targetRole: {
       type: String,
       default: ''

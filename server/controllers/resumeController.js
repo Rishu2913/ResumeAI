@@ -5,6 +5,10 @@ const { extractTextFromPDF } = require('../services/resumeParser');
 const { extractSkills } = require('../services/analyzer/skillExtractor');
 
 const { extractEducation } = require('../services/analyzer/educationExtractor');
+
+const { extractExperience } = require('../services/analyzer/experienceExtractor');
+
+const { extractProjects } = require('../services/analyzer/projectExtractor');
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
   try {
@@ -23,7 +27,12 @@ const uploadResume = async (req, res) => {
       extractedText = await extractTextFromPDF(req.file.path);
     }
     const skills = extractSkills(extractedText);
+
     const education = extractEducation(extractedText);
+
+    const experience = extractExperience(extractedText);
+
+    const projects = extractProjects(extractedText);
     // Create new resume document
     const resume = new Resume({
       user: req.user.id,
@@ -32,7 +41,9 @@ const uploadResume = async (req, res) => {
       filePath: req.file.path,
       extractedText,
       skills,
-      education
+      education,
+      experience,
+      projects
     });
     // Save to database
     await resume.save();
