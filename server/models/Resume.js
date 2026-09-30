@@ -57,6 +57,66 @@ const resumeSchema = new mongoose.Schema(
     targetRole: {
       type: String,
       default: ''
+    },
+    analysis: {
+      skillAnalysis: {
+        requiredSkills: {
+          type: [String],
+          default: []
+        },
+        matchedSkills: {
+          type: [String],
+          default: []
+        },
+        missingSkills: {
+          type: [String],
+          default: []
+        }
+      },
+      atsScore: {
+        totalScore: {
+          type: Number,
+          default: 0
+        },
+        breakdown: {
+          skillMatch: {
+            type: Number,
+            default: 0
+          },
+          education: {
+            type: Number,
+            default: 0
+          },
+          projects: {
+            type: Number,
+            default: 0
+          },
+          experience: {
+            type: Number,
+            default: 0
+          },
+          essentialContent: {
+            type: Number,
+            default: 0
+          },
+          completeness: {
+            type: Number,
+            default: 0
+          }
+        }
+      },
+      contentSuggestions: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      },
+      formattingSuggestions: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      },
+      grammarSuggestions: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      }
     }
   },
   {
