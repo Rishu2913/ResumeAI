@@ -44,11 +44,24 @@ const roleSkills = {
     'Machine Learning',
     'SQL',
     'Git'
+  ],
+
+  'software engineer': [
+    'Data Structures',
+    'Algorithms',
+    'OOP',
+    'Git',
+    'SQL',
+    'REST API',
+    'Testing',
+    'DBMS'
   ]
 };
 
-const analyzeMissingSkills = (resumeSkills, targetRole) => {
-  if (!targetRole) {
+const analyzeMissingSkills = (resumeSkills = [], targetRole = '') => {
+  const safeResumeSkills = Array.isArray(resumeSkills) ? resumeSkills : [];
+
+  if (!targetRole || typeof targetRole !== 'string' || !targetRole.trim()) {
     return {
       requiredSkills: [],
       matchedSkills: [],
@@ -56,20 +69,20 @@ const analyzeMissingSkills = (resumeSkills, targetRole) => {
     };
   }
 
-  const normalizedRole = targetRole.trim().toLowerCase();
+  const normalizedRole = targetRole.trim().replace(/\s+/g, ' ').toLowerCase();
 
   const requiredSkills = roleSkills[normalizedRole] || [];
 
-  const normalizedResumeSkills = resumeSkills.map(skill =>
-    skill.toLowerCase()
-  );
+  const normalizedResumeSkills = safeResumeSkills
+    .filter(skill => typeof skill === 'string')
+    .map(skill => skill.trim().toLowerCase());
 
   const matchedSkills = requiredSkills.filter(skill =>
-    normalizedResumeSkills.includes(skill.toLowerCase())
+    normalizedResumeSkills.includes(skill.trim().toLowerCase())
   );
 
   const missingSkills = requiredSkills.filter(
-    skill => !normalizedResumeSkills.includes(skill.toLowerCase())
+    skill => !normalizedResumeSkills.includes(skill.trim().toLowerCase())
   );
 
   return {

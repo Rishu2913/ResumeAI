@@ -9,6 +9,7 @@ const { analyzeMissingSkills } = require('../services/analyzer/missingSkillAnaly
 const { calculateATSScore } = require('../services/analyzer/atsScoreAnalyzer');
 const { generateContentSuggestions } = require('../services/analyzer/contentSuggestionAnalyzer');
 const { generateFormattingSuggestions } = require('../services/analyzer/formattingSuggestionAnalyzer');
+const { generateGrammarSuggestions } = require('../services/analyzer/grammarSuggestionAnalyzer');
 
 // Upload and save a new resume
 const uploadResume = async (req, res) => {
@@ -66,6 +67,10 @@ const uploadResume = async (req, res) => {
       experience,
       projects
     });
+    const grammarSuggestions = generateGrammarSuggestions({
+      extractedText,
+      projects
+    });
 
     // Create new resume document
     const resume = new Resume({
@@ -91,7 +96,8 @@ const uploadResume = async (req, res) => {
       skillAnalysis,
       atsScore,
       contentSuggestions,
-      formattingSuggestions
+      formattingSuggestions,
+      grammarSuggestions
     });
   } catch (error) {
     console.error('Resume processing error:', error);
