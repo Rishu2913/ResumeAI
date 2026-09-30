@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Resume = require('../models/Resume');
 
 const { extractTextFromPDF } = require('../services/resumeParser');
@@ -116,6 +117,75 @@ const uploadResume = async (req, res) => {
   }
 };
 
+// Get all resumes for the authenticated user (history list)
+const getUserResumes = async (req, res) => {
+  try {
+    const resumes = await Resume.find({ user: req.user.id })
+      .select('-extractedText -filePath')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      resumes
+    });
+  } catch (error) {
+    console.error('Error fetching user resumes:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while fetching resumes'
+    });
+  }
+};
+
+// Get a single resume by ID for the authenticated user
+const getResumeById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Validate MongoDB ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume not found'
+      });
+    }
+
+    const resume = await Resume.findOne({
+      _id: id,
+      user: req.user.id
+    });
+
+    if (!resume) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume not found'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      resume
+    });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume not found'
+      });
+    }
+
+    console.error('Error fetching resume by ID:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while fetching resume'
+    });
+  }
+};
+
 module.exports = {
-  uploadResume
+  uploadResume,
+  getUserResumes,
+  getResumeById
 };
