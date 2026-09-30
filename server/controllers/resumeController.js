@@ -83,7 +83,14 @@ const uploadResume = async (req, res) => {
       education,
       experience,
       projects,
-      targetRole
+      targetRole,
+      analysis: {
+        skillAnalysis,
+        atsScore,
+        contentSuggestions,
+        formattingSuggestions,
+        grammarSuggestions
+      }
     });
 
     // Save resume to MongoDB
