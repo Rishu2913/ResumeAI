@@ -130,13 +130,13 @@ const generateContentSuggestions = ({
     }
   }
 
-  // 7. Missing Summary section (Rule 7: low priority)
-  const hasSummary = /\bsummary\b/i.test(safeExtractedText);
+  // 7. Missing Summary or Objective section (Rule 7: low priority)
+  const hasSummary = /\b(?:summary|career\s+objective|objective|profile|about\s+me)\b/i.test(safeExtractedText);
   if (!hasSummary) {
     suggestions.push({
       category: 'content',
       priority: 'low',
-      message: 'Add a concise professional summary.'
+      message: 'Add a concise professional summary or career objective.'
     });
   }
 

@@ -15,7 +15,7 @@ const skillDefinitions = [
     },
     {
         name: 'C',
-        regex: /(?<![a-zA-Z0-9_+#\-])c(?!\/o\b)(?!\)\s*\d{4})(?![a-zA-Z0-9_+#])/i
+        regex: /(?<!grade\s+)(?<!section\s+)(?<!\()(?:(?<![a-zA-Z0-9_+#\-])c(?!\/o\b)(?!\)\s*\d{4})(?![a-zA-Z0-9_+#]))(?!\))/i
     },
     {
         name: 'JavaScript',
@@ -55,7 +55,7 @@ const skillDefinitions = [
     },
     {
         name: 'Express.js',
-        regex: /\bexpress[.\-\s]?js\b/i
+        regex: /(?<!american\s+)\bexpress[.\-\s]?js\b|(?<!american\s+)\bexpress\b(?=[\s,/|–—]+(?:node|mongodb|react|sql|html|css|js|web|api|backend|rest))/i
     },
     {
         name: 'Django',
@@ -139,7 +139,7 @@ const skillDefinitions = [
     },
     {
         name: 'OOP',
-        regex: /\b(?:oop|object[\s-]oriented\s+programming)\b/i
+        regex: /\b(?:oops?|object[\s-]oriented(?:\s+(?:programming|concepts?|design))?)\b/i
     },
     {
         name: 'DBMS',
@@ -174,6 +174,14 @@ const skillDefinitions = [
     {
         name: 'Scikit-learn',
         regex: /\b(?:scikit[\s-_]?learn|sklearn)\b/i
+    },
+    {
+        name: 'Pandas',
+        regex: /\bpandas\b/i
+    },
+    {
+        name: 'NumPy',
+        regex: /\bnumpy\b/i
     }
 ];
 

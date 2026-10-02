@@ -160,23 +160,18 @@ const generateGrammarSuggestions = (params = {}) => {
     });
   }
 
-  // 7. Very long project bullets (medium priority)
-  if (hasLongBullet) {
-    suggestions.push({
-      category: 'grammar',
-      priority: 'medium',
-      message:
-        'Shorten long project bullet points (more than 35 words) to make them clearer and more concise.'
-    });
-  }
-
-  // 8. Missing ending punctuation across multiple bullets (low priority)
-  // If multiple bullets are present and none of them end with punctuation
-  if (validBullets.length >= 2 && bulletsWithPunctuationCount === 0) {
+  // 7. Inconsistent ending punctuation across bullets (low priority)
+  // Flagged when some bullets have ending punctuation and some do not
+  if (
+    validBullets.length >= 2 &&
+    bulletsWithPunctuationCount > 0 &&
+    bulletsWithPunctuationCount < validBullets.length
+  ) {
     suggestions.push({
       category: 'grammar',
       priority: 'low',
-      message: 'Use consistent ending punctuation across project bullet points.'
+      message:
+        'Ensure consistent ending punctuation across project bullet points (either punctuate all bullets or leave all unpunctuated).'
     });
   }
 

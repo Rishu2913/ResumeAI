@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Resume = require('../models/Resume');
 
-const { extractTextFromPDF } = require('../services/resumeParser');
+const { extractTextFromResume } = require('../services/resumeParser');
 const { extractSkills } = require('../services/analyzer/skillExtractor');
 const { extractEducation } = require('../services/analyzer/educationExtractor');
 const { extractExperience } = require('../services/analyzer/experienceExtractor');
@@ -30,12 +30,7 @@ const uploadResume = async (req, res) => {
       });
     }
 
-    let extractedText = '';
-
-    // Extract text from PDF
-    if (req.file.mimetype === 'application/pdf') {
-      extractedText = await extractTextFromPDF(req.file.path);
-    }
+    const extractedText = await extractTextFromResume(req.file.path);
 
     // Analyze extracted resume text
     const skills = extractSkills(extractedText);

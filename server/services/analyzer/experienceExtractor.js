@@ -1,43 +1,46 @@
+const {
+  isSectionHeading,
+  isStopSection,
+  stripBulletMarker
+} = require('./sectionMatcher');
+
+/**
+ * Extracts experience entries from raw resume text.
+ * Captures employer, role, duration, and bullet responsibilities without inventing data.
+ *
+ * @param {string} text - Raw extracted resume text
+ * @returns {string[]} Array of extracted experience lines
+ */
 const extractExperience = (text) => {
+  if (!text || typeof text !== 'string') {
+    return [];
+  }
+
   const lines = text
-    .split('\n')
+    .split(/\r?\n/)
     .map(line => line.trim())
     .filter(line => line.length > 0);
 
   const experience = [];
-
   let insideExperienceSection = false;
 
   for (const line of lines) {
-    const normalizedLine = line.toLowerCase();
-
     // Start of Experience section
-    if (
-      normalizedLine === 'experience' ||
-      normalizedLine === 'work experience' ||
-      normalizedLine === 'professional experience'
-    ) {
+    if (!insideExperienceSection && isSectionHeading(line, 'experience')) {
       insideExperienceSection = true;
       continue;
     }
 
     // Stop when another major section starts
-    if (
-      insideExperienceSection &&
-      [
-        'education',
-        'skills',
-        'projects',
-        'certificates',
-        'certifications',
-        'achievements'
-      ].includes(normalizedLine)
-    ) {
+    if (insideExperienceSection && isStopSection(line, 'experience')) {
       break;
     }
 
     if (insideExperienceSection) {
-      experience.push(line);
+      const cleanLine = stripBulletMarker(line);
+      if (cleanLine) {
+        experience.push(cleanLine);
+      }
     }
   }
 

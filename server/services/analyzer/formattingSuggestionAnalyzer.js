@@ -10,6 +10,8 @@
  * columns, alignment, or exact page layout.
  */
 
+const { isSectionHeading } = require('./sectionMatcher');
+
 /**
  * Generates rule-based formatting suggestions for a resume.
  *
@@ -43,68 +45,28 @@ const generateFormattingSuggestions = ({
     .filter(line => line.length > 0);
 
   // 1. Missing major sections (medium priority)
-  // Check case-insensitively for Skills, Education, Projects
+  // Check both extracted entity presence and heading line matching
   const majorSections = [
     {
       name: 'Skills',
-      check: () => {
-        const lineFound = nonEmptyLines.some(line => {
-          const clean = line.toLowerCase().replace(/[:#*_\-]/g, '').trim();
-          return (
-            clean === 'skills' ||
-            clean === 'technical skills' ||
-            clean === 'key skills' ||
-            clean === 'core skills' ||
-            clean === 'skills & abilities'
-          );
-        });
-        if (lineFound) return true;
-        return (
-          /(?:^|\n)\s*(?:[#*•\-]\s*)?(?:technical\s+|key\s+|core\s+)?skills(?:\s*[:\-]|\s*$)/im.test(
-            safeExtractedText
-          ) ||
-          /\bskills\s*:/i.test(safeExtractedText) ||
-          (!safeExtractedText.includes('\n') && /\bskills\b/i.test(safeExtractedText))
-        );
-      }
+      check: () => (
+        safeSkills.length > 0 ||
+        nonEmptyLines.some(line => isSectionHeading(line, 'skills'))
+      )
     },
     {
       name: 'Education',
-      check: () => {
-        const lineFound = nonEmptyLines.some(line => {
-          const clean = line.toLowerCase().replace(/[:#*_\-]/g, '').trim();
-          return clean === 'education' || clean === 'education & certifications';
-        });
-        if (lineFound) return true;
-        return (
-          /(?:^|\n)\s*(?:[#*•\-]\s*)?education(?:\s*[:\-]|\s*$)/im.test(safeExtractedText) ||
-          /\beducation\s*:/i.test(safeExtractedText) ||
-          (!safeExtractedText.includes('\n') && /\beducation\b/i.test(safeExtractedText))
-        );
-      }
+      check: () => (
+        safeEducation.length > 0 ||
+        nonEmptyLines.some(line => isSectionHeading(line, 'education'))
+      )
     },
     {
       name: 'Projects',
-      check: () => {
-        const lineFound = nonEmptyLines.some(line => {
-          const clean = line.toLowerCase().replace(/[:#*_\-]/g, '').trim();
-          return (
-            clean === 'projects' ||
-            clean === 'academic projects' ||
-            clean === 'personal projects' ||
-            clean === 'projects and work' ||
-            clean === 'key projects'
-          );
-        });
-        if (lineFound) return true;
-        return (
-          /(?:^|\n)\s*(?:[#*•\-]\s*)?(?:academic\s+|personal\s+|key\s+)?projects(?:\s*[:\-]|\s*$)/im.test(
-            safeExtractedText
-          ) ||
-          /\bprojects\s*:/i.test(safeExtractedText) ||
-          (!safeExtractedText.includes('\n') && /\bprojects\b/i.test(safeExtractedText))
-        );
-      }
+      check: () => (
+        safeProjects.length > 0 ||
+        nonEmptyLines.some(line => isSectionHeading(line, 'projects'))
+      )
     }
   ];
 
@@ -247,6 +209,8 @@ const generateFormattingSuggestions = ({
 
     if (trimmed.startsWith('•') || trimmed.startsWith('\u2022')) {
       usedBulletStyles.add('•');
+    } else if (trimmed.startsWith('·') || trimmed.startsWith('\u00B7')) {
+      usedBulletStyles.add('·');
     } else if (/^-(?:\s+|$)/.test(trimmed)) {
       usedBulletStyles.add('-');
     } else if (/^\*(?:\s+|$)/.test(trimmed)) {

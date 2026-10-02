@@ -32,6 +32,9 @@ const calculateATSScore = ({
 
   if (hasTargetRole && requiredSkills.length > 0) {
     skillMatch = Math.round((matchedSkills.length / requiredSkills.length) * 40);
+  } else if (!hasTargetRole && Array.isArray(skills) && skills.length > 0) {
+    // If no target role is specified, score based on general technical skill breadth (up to 40 points)
+    skillMatch = Math.min(40, Math.round((skills.length / 8) * 40));
   }
 
   // 2. Education: maximum 15 points
@@ -89,7 +92,7 @@ const calculateATSScore = ({
     experienceScore +
     essentialContent +
     completeness;
-  const totalScore = Math.min(100, Math.round(rawTotal));
+  const totalScore = Math.max(0, Math.min(100, Math.round(rawTotal)));
 
   return {
     totalScore,
